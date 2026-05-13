@@ -1,6 +1,6 @@
 module Rectify
   class Form
-    include Virtus.model
+    include Attributable
     include ActiveModel::Validations
 
     attr_reader :context
@@ -98,7 +98,7 @@ module Rectify
     end
 
     def attributes_with_values
-      attributes.reject { |attribute| public_send(attribute).nil? }
+      attributes.compact
     end
 
     def map_model(model)
@@ -114,7 +114,7 @@ module Rectify
 
     def with_context(new_context)
       @context = if new_context.is_a?(Hash)
-                   OpenStruct.new(new_context) # rubocop:disable Style/OpenStructUse
+                   Context.new(new_context)
                  else
                    new_context
                  end

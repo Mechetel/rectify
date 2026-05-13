@@ -1,6 +1,6 @@
 module Rectify
   class Presenter
-    include Virtus.model
+    include Attributable
 
     def attach_controller(controller)
       @controller = controller

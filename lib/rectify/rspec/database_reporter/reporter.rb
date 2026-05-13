@@ -8,6 +8,7 @@ module Rectify
         current_database|
         information_schema|
         sqlite_master|
+        sqlite_version|
         ^TRUNCATE TABLE|
         ^ALTER TABLE|
         ^BEGIN|
