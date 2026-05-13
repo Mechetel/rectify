@@ -12,7 +12,7 @@ Dir['spec/fixtures/**/*.rb'].each { |f| require File.expand_path(f) }
 system('rake db:migrate')
 
 env = ENV['RAILS_ENV'] || 'development'
-db_config = YAML.safe_load(File.read('spec/config/database.yml'), aliases: true)[env]
+db_config = YAML.safe_load_file('spec/config/database.yml', aliases: true)[env]
 ActiveRecord::Base.establish_connection(db_config)
 
 RSpec.configure do |config|

@@ -2,9 +2,9 @@ require 'yaml'
 require 'active_record'
 require 'fileutils'
 
-namespace :db do
+namespace :db do # rubocop:disable Metrics/BlockLength
   desc 'Migrate the database'
-  task :migrate, [:environment] => :load_config do |t, args|
+  task :migrate, [:environment] => :load_config do |_t, _args|
     migration_path = 'spec/db/migrate'
     ActiveRecord::Migration.verbose = true
 
@@ -32,14 +32,10 @@ namespace :db do
   task :load_config do
     env = ENV['RAILS_ENV'] || 'development'
     config_path = 'spec/config/database.yml'
-    unless File.exist?(config_path)
-      raise "❌ Database config file not found: #{config_path}"
-    end
+    raise "❌ Database config file not found: #{config_path}" unless File.exist?(config_path)
 
-    db_config = YAML.safe_load(File.read(config_path), aliases: true)[env]
-    unless db_config
-      raise "❌ No configuration found for environment: #{env}"
-    end
+    db_config = YAML.safe_load_file(config_path, aliases: true)[env]
+    raise "❌ No configuration found for environment: #{env}" unless db_config
 
     ActiveRecord::Base.establish_connection(db_config)
   end

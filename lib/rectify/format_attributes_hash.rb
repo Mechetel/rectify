@@ -23,13 +23,13 @@ module Rectify
 
         attributes_hash[name] = transform_values_for_type(
           attribute.values,
-          array_attribute.member_type.primitive
+          array_attribute.member_type
         )
       end
     end
 
     def transform_values_for_type(values, element_type)
-      return values unless element_type < Rectify::Form
+      return values unless element_type && element_type < Rectify::Form
 
       values.map do |value|
         self.class.new(element_type.attribute_set).format(value)
@@ -37,7 +37,7 @@ module Rectify
     end
 
     def array_attributes
-      attribute_set.select { |attribute| attribute.primitive == Array }
+      attribute_set.select(&:array?)
     end
 
     def convert_hash_keys(value)
