@@ -2,6 +2,22 @@ module Rectify
   class Query
     include Enumerable
 
+    # Memoizes whatever #query returns, so subclasses get caching for free
+    # just by overriding #query as normal - no need to call a separate
+    # "cached" method themselves.
+    module Caching
+      def query
+        return @query if defined?(@query)
+
+        @query = super
+      end
+    end
+
+    def self.inherited(subclass)
+      super
+      subclass.prepend(Caching)
+    end
+
     def self.merge(*queries)
       queries.reduce(NullQuery.new) { |a, e| a.merge(e) }
     end
@@ -16,9 +32,9 @@ module Rectify
 
     def |(other)
       if relation? && other.relation?
-        Rectify::Query.new(cached_query.merge(other.cached_query))
+        Rectify::Query.new(query.merge(other.query))
       elsif eager? && other.eager?
-        Rectify::Query.new(cached_query | other.cached_query)
+        Rectify::Query.new(query | other.query)
       else
         raise UnableToComposeQueries.new(self, other)
       end
@@ -27,21 +43,21 @@ module Rectify
     alias merge |
 
     def count
-      cached_query.count
+      query.count
     end
 
     def first
-      cached_query.first
+      query.first
     end
 
     def each(&block)
-      cached_query.each(&block)
+      query.each(&block)
     end
 
     def exists?
-      return cached_query.exists? if relation?
+      return query.exists? if relation?
 
-      cached_query.present?
+      query.present?
     end
 
     def none?
@@ -49,21 +65,17 @@ module Rectify
     end
 
     def to_a
-      cached_query.to_a
+      query.to_a
     end
 
     alias to_ary to_a
 
     def relation?
-      cached_query.is_a?(ActiveRecord::Relation)
+      query.is_a?(ActiveRecord::Relation)
     end
 
     def eager?
-      cached_query.is_a?(Array)
-    end
-
-    def cached_query
-      @cached_query ||= query
+      query.is_a?(Array)
     end
   end
 end

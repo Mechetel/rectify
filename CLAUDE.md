@@ -62,3 +62,15 @@ Supporting modules:
 - RuboCop with rubocop-performance, rubocop-rspec, rubocop-rake
 - 2-space indentation, no class documentation required (`Style/Documentation: false`)
 - Hash rocket syntax (`:key => value`) is used throughout the codebase, not symbol shorthand
+
+## Releases
+
+Releases are published as git tags on GitHub (https://github.com/Mechetel/rectify/tags), not via a separate CHANGELOG or gem push workflow tracked in this repo.
+
+To cut a release:
+
+1. Bump `VERSION` in `lib/rectify/version.rb` (SemVer: patch for fixes, minor for backward-compatible features, major for breaking changes).
+2. Run `bundle install` so `Gemfile.lock` picks up the new local gem version.
+3. Commit the version bump.
+4. Tag the commit `vX.Y.Z` (matches the existing tag history, e.g. `v2.0.0`, `v2.1.0`).
+5. Push both the commit and the tag: `git push` and `git push origin vX.Y.Z`.
