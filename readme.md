@@ -16,10 +16,10 @@ areas of your application. The full video and slides can be found here:
 
 ## Installation
 
-To install, add it to your `Gemfile`:
+To use this fork, add the GitHub source to your `Gemfile`. The unqualified `rectify` gem on RubyGems points to the original project.
 
 ```ruby
-gem 'rectify'
+gem "rectify", github: "Mechetel/rectify", branch: "master"
 ```
 
 Then use Bundler to install it:
